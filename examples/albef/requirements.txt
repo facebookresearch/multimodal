@@ -2,4 +2,4 @@ opencv-python==4.8.1.78
 pytorch-lightning==1.6.0
 Pillow==10.4.0
 ruamel_yaml==0.17.21
-transformers==4.30.0
+transformers==5.0.0rc3
