@@ -169,7 +169,7 @@ class ContrastiveLossWithTemperature(nn.Module):
         super().__init__()
         torch._C._log_api_usage_once(f"torchmultimodal.{self.__class__.__name__}")
 
-        if not logit_scale_min and not logit_scale_max:
+        if logit_scale_min is None and logit_scale_max is None:
             raise ValueError(
                 "Only one of `logit_scale_min` and `logit_scale_max` can be None."
             )
