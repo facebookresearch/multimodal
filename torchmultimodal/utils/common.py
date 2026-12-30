@@ -93,7 +93,11 @@ def tensor_slice(x: Tensor, begin: List[int], size: List[int]) -> Tensor:
     size = [l - b if s == -1 else s for s, b, l in zip(size, begin, x.shape)]
 
     slices = [slice(b, b + s) for b, s in zip(begin, size)]
-    return x[slices]
+    if not slices:
+        # An empty list is an empty tensor index, which selects nothing along
+        # the first dimension; keep that result for an empty begin or size.
+        return x[[]]
+    return x[tuple(slices)]
 
 
 def load_module_from_url(
