@@ -4,6 +4,8 @@
 # This source code is licensed under the BSD-style license found in the
 # LICENSE file in the root directory of this source tree.
 
+import warnings
+
 import pytest
 import torch
 from tests.test_utils import assert_expected
@@ -61,6 +63,21 @@ class TestTensorSlice:
         actual = tensor_slice(test_input, [0, 1], [1, 1, 2])
         expected = torch.tensor([[[2, 3]]])
         assert_expected(actual, expected)
+
+    def test_no_non_tuple_index_warning(self, test_input):
+        """PyTorch deprecates indexing with a list of slices"""
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            actual = tensor_slice(test_input, [0, 1, 0], [1, -1, 2])
+        assert not [w for w in caught if "non-tuple sequence" in str(w.message)]
+        expected = torch.tensor([[[2, 3], [5, 6]]])
+        assert_expected(actual, expected)
+
+    def test_empty_begin_or_size(self, test_input):
+        """An empty begin or size gives an empty tensor index, as before"""
+        expected = test_input[:0]
+        for begin, size in (([], [1, 1, 2]), ([0, 1, 0], []), ([], [])):
+            assert_expected(tensor_slice(test_input, begin, size), expected)
 
     @pytest.mark.xfail(raises=ValueError, reason="Invalid begin")
     def test_invalid_begin(self, test_input):
